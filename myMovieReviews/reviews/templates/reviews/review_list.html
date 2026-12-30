@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>my Movie reviews</title>
+</head>
+<body>
+    <h1><a href="{% url 'reviews:review_list' %}">my Movie reviews</a></h1>
+    <hr>
+
+    <!-- 정렬 & 장르 선택 폼 (GET 방식) -->
+    <form method="get">
+        <label>정렬</label>
+        <select name="sort">
+            <option value="title" {% if selected_sort == 'title' %}selected{% endif %}>제목순</option>
+            <option value="rating" {% if selected_sort == 'rating' %}selected{% endif %}>별점순</option>
+            <option value="running_time" {% if selected_sort == 'running_time' %}selected{% endif %}>러닝타임순</option>
+        </select>
+
+        <label>장르</label>
+        <select name="genre">
+            <option value="">전체</option>
+            {% for value, label in genres %}
+                <option value="{{ value }}" {% if selected_genre == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">적용</button>
+    </form>
+
+    <hr>
+
+    {% for review in reviews %}
+        <div>
+            <h3><a href="{% url 'reviews:review_detail' review.pk %}">{{ review.title }}</a></h3>
+            <p>개봉년도 {{ review.release_year }}년</p>
+            <p>장르 {{ review.genre }}</p>
+            <p>별점 {{ review.rating }}</p>
+        </div>
+        <hr>
+    {% empty %}
+        <p>등록된 리뷰가 없습니다.</p>
+    {% endfor %}
+</body>
+</html>
