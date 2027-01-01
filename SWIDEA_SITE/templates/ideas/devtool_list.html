@@ -1,0 +1,13 @@
+<!-- ideas/devtool_list.html -->
+{% extends "base.html" %}
+{% block content %}
+  <h1>개발툴 목록</h1>
+  <ul>
+    {% for tool in devtool %}
+      <li>
+        <a href="{% url 'ideas:devtool_detail' tool.pk %}">{{ tool.name }}</a>
+        - {{ tool.kind }} - {{ tool.content }}
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}

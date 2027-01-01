@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>{{ idea.title }}</h1>
+  {% if idea.image %}
+    <img src="{{ idea.image.url }}" alt="{{ idea.title }}" width="240">
+  {% endif %}
+  <p>{{ idea.content }}</p>
+  <p>관심도: {{ idea.interest }}</p>
+  <p>
+    개발툴:
+    {% if idea.devtool %}
+      <a href="{% url 'ideas:devtool_detail' idea.devtool.pk %}">{{ idea.devtool.name }}</a>
+    {% else %}
+      없음
+    {% endif %}
+  </p>
+
+  <button type="button"
+          id="detail-star-btn"
+          data-url="{% url 'ideas:toggle_star' idea.pk %}"
+          data-authenticated="{% if user.is_authenticated %}1{% else %}0{% endif %}"
+          data-login-url="{% url 'accounts:login' %}"
+          data-csrf-token="{{ csrf_token }}">
+    {% if is_starred %}★{% else %}☆{% endif %}
+  </button>
+  <span id="detail-star-count">{{ star_count }}</span>
+
+  <div>
+    <a href="{% url 'ideas:idea_update' idea.pk %}">수정</a>
+    <a href="{% url 'ideas:idea_list' %}">목록</a>
+    <form method="post" action="{% url 'ideas:idea_delete' idea.pk %}" style="display:inline;">
+      {% csrf_token %}
+      <button type="submit">삭제</button>
+    </form>
+  </div>
+
+  <script>
+    (() => {
+      const btn = document.getElementById("detail-star-btn");
+      btn.addEventListener("click", async () => {
+        if (btn.dataset.authenticated !== "1") {
+          location.href = `${btn.dataset.loginUrl}?next=${encodeURIComponent(location.pathname)}`;
+          return;
+        }
+        const res = await fetch(btn.dataset.url, {
+          method: "POST",
+          headers: { "X-CSRFToken": btn.dataset.csrfToken },
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        btn.textContent = data.starred ? "★" : "☆";
+        document.getElementById("detail-star-count").textContent = data.star_count;
+      });
+    })();
+  </script>
+{% endblock %}
