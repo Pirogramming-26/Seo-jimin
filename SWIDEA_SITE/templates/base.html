@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>SWIDEA_SITE</title>
+</head>
+<body>
+  <nav>
+    <a href="{% url 'ideas:idea_list' %}">아이디어 관리</a> |
+    <a href="{% url 'ideas:idea_create' %}">아이디어 등록</a> |
+    <a href="{% url 'ideas:devtool_list' %}">개발툴 관리</a> |
+    <a href="{% url 'ideas:devtool_create' %}">개발툴 등록</a> |
+    {% if user.is_authenticated %}
+      <span>{{ user.nickname }}님</span>
+      <form method="post" action="{% url 'accounts:logout' %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit">로그아웃</button>
+      </form>
+    {% else %}
+      <a href="{% url 'accounts:login' %}">로그인</a>
+      <a href="{% url 'accounts:signup' %}">회원가입</a>
+    {% endif %}
+  </nav>
+  <hr>
+  {% block content %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>아이디어 목록</h1>
+
+  <form method="get">
+    <select name="sort" onchange="this.form.submit()">
+      <option value="latest" {% if sort == "latest" %}selected{% endif %}>최신순</option>
+      <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>등록순</option>
+      <option value="name" {% if sort == "name" %}selected{% endif %}>이름순</option>
+      <option value="stars" {% if sort == "stars" %}selected{% endif %}>찜하기순</option>
+    </select>
+  </form>
+
+  <div id="idea-app"
+       data-authenticated="{% if user.is_authenticated %}1{% else %}0{% endif %}"
+       data-login-url="{% url 'accounts:login' %}"
+       data-csrf-token="{{ csrf_token }}">
+    <ul>
+      {% for idea in ideas %}
+        <li>
+          {% if idea.image %}
+            <img src="{{ idea.image.url }}" alt="{{ idea.title }}" width="120">
+          {% endif %}
+
+          <button type="button"
+                  class="star-btn"
+                  data-url="{% url 'ideas:toggle_star' idea.pk %}"
+                  data-target=".star-count-{{ idea.pk }}">
+            {% if idea.pk in starred_ids %}★{% else %}☆{% endif %}
+          </button>
+          <span class="star-count-{{ idea.pk }}">{{ idea.star_count }}</span>
+
+          <a href="{% url 'ideas:idea_detail' idea.pk %}">{{ idea.title }}</a>
+          <span>| 개발툴: {{ idea.devtool.name|default:"없음" }}</span>
+
+          <span>| 관심도:</span>
+          <button type="button"
+                  class="interest-btn"
+                  data-url="{% url 'ideas:adjust_interest' idea.pk %}"
+                  data-delta="down"
+                  data-target=".interest-val-{{ idea.pk }}">-</button>
+          <span class="interest-val-{{ idea.pk }}">{{ idea.interest }}</span>
+          <button type="button"
+                  class="interest-btn"
+                  data-url="{% url 'ideas:adjust_interest' idea.pk %}"
+                  data-delta="up"
+                  data-target=".interest-val-{{ idea.pk }}">+</button>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <script>
+    (() => {
+      const root = document.getElementById("idea-app");
+      const isAuthenticated = root.dataset.authenticated === "1";
+      const loginUrl = `${root.dataset.loginUrl}?next=${encodeURIComponent(location.pathname)}`;
+      const csrfToken = root.dataset.csrfToken;
+
+      function requireLogin() {
+        if (isAuthenticated) return true;
+        location.href = loginUrl;
+        return false;
+      }
+
+      document.querySelectorAll(".star-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!requireLogin()) return;
+          const res = await fetch(btn.dataset.url, {
+            method: "POST",
+            headers: { "X-CSRFToken": csrfToken },
+          });
+          if (!res.ok) return;
+          const data = await res.json();
+          btn.textContent = data.starred ? "★" : "☆";
+          const countEl = document.querySelector(btn.dataset.target);
+          if (countEl) countEl.textContent = data.star_count;
+        });
+      });
+
+      document.querySelectorAll(".interest-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!requireLogin()) return;
+          const res = await fetch(btn.dataset.url, {
+            method: "POST",
+            headers: { "X-CSRFToken": csrfToken },
+            body: new URLSearchParams({ delta: btn.dataset.delta }),
+          });
+          if (!res.ok) return;
+          const data = await res.json();
+          const valEl = document.querySelector(btn.dataset.target);
+          if (valEl) valEl.textContent = data.interest;
+        });
+      });
+    })();
+  </script>
+{% endblock %}

@@ -1,0 +1,10 @@
+<!-- ideas/devtool_form.html -->
+{% extends "base.html" %}
+{% block content %}
+  <h1>{% if mode == "create" %}개발툴 등록{% else %}개발툴 수정{% endif %}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">저장</button>
+  </form>
+{% endblock %}
